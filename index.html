@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Bestieeeeeeesss!! – Wild Horizons</title><style>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Bestieeeeeeesss!! – Real World</title><style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9d8f6;font-family:system-ui,-apple-system,sans-serif}canvas{display:block;width:100%;height:100%}#hud{position:absolute;inset:0;pointer-events:none;color:#573a62}#top{position:absolute;top:max(12px,env(safe-area-inset-top));left:16px;background:#fff0fae8;border:2px solid white;padding:9px 16px;border-radius:20px;box-shadow:0 4px 15px #52395d38}#top b{font-size:clamp(16px,2.7vw,25px);color:#ab4e9a}#top small{display:block;font-size:12px}button{pointer-events:auto;font:700 14px system-ui;color:#633f72;border:2px solid white;background:#fff0faeb;border-radius:20px;padding:12px 15px;box-shadow:0 4px 12px #60456b40;cursor:pointer}button:active{background:#efd2f4}#right{position:absolute;right:16px;top:max(12px,env(safe-area-inset-top));display:flex;gap:7px;flex-direction:column;align-items:flex-end}#joy{pointer-events:auto;position:absolute;left:25px;bottom:max(25px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;border:3px solid #fff9;background:#fff4;box-shadow:0 4px 15px #493b6033}#knob{position:absolute;inset:36px;border-radius:50%;background:#fffD;border:2px solid #f8c8ed;box-shadow:0 4px 12px #74578c66}#actions{position:absolute;right:18px;bottom:max(25px,env(safe-area-inset-bottom));display:flex;gap:10px;flex-direction:column;align-items:flex-end}#jump{width:75px;height:75px;border-radius:50%;font-size:15px;background:#d6b5f2ee}#run.on{background:#be99f0}#note{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#fff9;padding:5px 10px;border-radius:12px;font-size:12px;white-space:nowrap}#loading{position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:25px;background:linear-gradient(145deg,#ffd8ee,#d4c6ff);color:#834b91}#loading h1{font-size:clamp(25px,5vw,45px);margin:0 0 15px}#loading p{max-width:380px;margin:6px auto;line-height:1.5}#loading button{margin:15px auto}#loading[hidden]{display:none}@media(max-width:550px){#joy{width:108px;height:108px;left:14px}#knob{inset:29px}#note{display:none}#right button{padding:9px;font-size:12px}#top{left:8px;padding:8px}#top small{font-size:10px}}
 #top,#loading{background:#263c38;color:#f5ebce;border-color:#d6c6a4}#top b{color:#f5ebce}#hud{color:#f5ebce}button,#jump{background:#263c38e8;color:#f5ebce;border:1px solid #d6c6a4;border-radius:8px}#run.on{background:#998350}#note{background:#263c38cc}#knob{background:#d9d7bb;border-color:#e8e5ce}#map{position:absolute;right:20px;top:125px;width:112px;height:112px;border-radius:50%;border:2px solid #d6c6a4;background:#526e43}#map canvas{width:100%;height:100%}#loading[hidden]{display:none}
 #map{top:177px}#sound[aria-pressed="true"]{border-color:#e9d8a2;background:#405947}#sound{min-width:125px}@media(max-height:500px){#map{width:80px;height:80px;top:155px}}@media(max-width:550px){#map{top:145px;width:86px;height:86px}#sound{min-width:110px}}
@@ -55,12 +55,12 @@ const waterTime={value:0};let wg=new T.CircleGeometry(1,96);wg.rotateX(-Math.PI/
 let water=new T.Mesh(wg,waterMat);water.position.set(-19,.06,34);water.scale.set(16.2,1,11.6);water.renderOrder=5;scene.add(water);
 const leaves=['#426044','#567441','#68854a','#7f9955','#8ba05d'];
 // Irregular, finely lobed canopy surfaces in place of perfect spheres.
-const crownGeo=new T.IcosahedronGeometry(1,3),cp=crownGeo.attributes.position;
+const crownGeo=new T.IcosahedronGeometry(1,2),cp=crownGeo.attributes.position;
 for(let i=0;i<cp.count;i++){let x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i),n=1+.09*Math.sin(x*17+y*11+z*7)+.07*Math.cos(x*31-z*17)+.04*Math.sin(z*61+y*37);cp.setXYZ(i,x*n,y*n,z*n)}crownGeo.computeVertexNormals();geom.crown=crownGeo;
 const leafMats=new Map();function leafMat(c){if(!leafMats.has(c)){let m=new T.MeshStandardMaterial({color:c,roughness:.94});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 leafP;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nleafP=position;');s.fragmentShader='varying vec3 leafP;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat detail=fract(sin(dot(floor(leafP*55.),vec3(127.1,311.7,74.7)))*43758.5453); diffuseColor.rgb*=.72+.48*detail;');};leafMats.set(c,m)}return leafMats.get(c)}
 function crown(c,x,y,z,sx,sy,sz,g){return mesh('crown',leafMat(c),x,y,z,sx,sy,sz,g,true)}
-const pick=a=>a[Math.floor(rand()*a.length)];
-function tree(x,z,pine){let y=H(x,z),g=group(world,x,y,z),h=rnd(3.8,6.6);branch(barkMat,[0,-.08,0],[.12,h*.78,-.08],h*.085,g);
+const pick=a=>a[Math.floor(rand()*a.length)];const treeSites=[],treeFallbackBatches=[];
+function tree(x,z,pine){let y=H(x,z),g=group(world,x,y,z),h=rnd(3.8,6.6);treeSites.push({x,y,z,h,pine,g});g.userData.treeFallback=true;branch(barkMat,[0,-.08,0],[.12,h*.78,-.08],h*.085,g);
 for(let i=0;i<4;i++){let a=i*1.57;branch('#6b583d',[0,.24,0],[Math.cos(a)*h*.16,.01,Math.sin(a)*h*.16],h*.034,g)}
 if(pine){for(let i=0;i<8;i++){let k=i/8,r=h*(.29-.22*k);for(let j=0;j<5;j++){let a=j*1.257+i*.71,xx=Math.cos(a)*r*.62,zz=Math.sin(a)*r*.62,yy=h*(.31+k*.68);let o=crown(leaves[Math.min(4,Math.floor(k*5))],xx,yy,zz,r*.68,h*.105,r*.68,g);o.rotation.y=a}}}else{for(let i=0;i<7;i++){let a=i*2.399,r=i===0?0:h*.2,xx=Math.sin(a)*r,zz=Math.cos(a)*r,yy=h*rnd(.65,.85),s=h*rnd(.20,.29);branch(barkMat,[0,h*.4,0],[xx,yy,zz],h*.034,g);crown(pick(leaves.slice(0,3)),xx,yy,zz,s,s*.76,s*.95,g);crown(pick(leaves.slice(2)),xx-.12,yy+s*.38,zz-.1,s*.82,s*.55,s*.8,g)}}obstacle(x,z,h*.23,h*.23)}
 for(let i=0;i<150;i++){let x=rnd(-51,51),z=rnd(7,104);if(pd(x,z)>3.4&&ld(x,z)>1.24&&Math.hypot(x,z-3)>8&&!(z>75&&Math.abs(x)<20))tree(x,z,rand()<.48)}
@@ -79,7 +79,7 @@ blades.count=n;blades.receiveShadow=true;scene.add(blades);
 
 const buildings=[],doorTargets=[];
 function town(x,z,name,kind,wall,trim,w=9,d=7){
- let g=group(world,x,H(x,z),z),height=6.5;
+ let g=group(world,x,H(x,z),z),height=6.5;g.userData.buildingFallback=buildings.length;
  B('#79766b',0,.12,0,w+.3,.24,d+.3,g);let wallMat=new T.MeshStandardMaterial({color:wall,map:stoneTex,bumpMap:stoneTex,bumpScale:.035,roughness:.94});
  wallMat.onBeforeCompile=s=>{s.vertexShader='varying vec3 facadeP;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n facadeP=position;');s.fragmentShader='varying vec3 facadeP;\n float fh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n float k=fh(floor(facadeP*220.));diffuseColor.rgb*=.92+.13*k;');};
  mesh('box',wallMat,0,height/2,0,w,height,d,g);
@@ -93,7 +93,7 @@ function town(x,z,name,kind,wall,trim,w=9,d=7){
  let sg=new T.Mesh(new T.PlaneGeometry(5.6,.83),new T.MeshBasicMaterial({map:texture(512,128,(c,w,h)=>{c.fillStyle=trim;c.fillRect(0,0,w,h);c.fillStyle='#eee4cb';c.font='bold 51px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(name,w/2,h/2)})}));sg.position.set(0,4.0,d/2+.24);g.add(sg);
  if(kind!=='home')for(let i=0;i<12;i++){let xx=-w*.43+i*w*.86/11;let aw=B(i%2?trim:'#c3bca7',xx,3.55,d/2+.54,w*.079,.08,.82,g);aw.rotation.x=.20;B(i%2?trim:'#c3bca7',xx,3.39,d/2+.94,w*.079,.16,.08,g)}
  for(let s of [-1,1]){C('#8a7259',s*w*.42,.30,d/2+.75,.31,.60,g);S('#557a48',s*w*.42,.72,d/2+.75,.40,.48,.38,g)}
- obstacle(x,z,w+.2,d+.2);let info={x,z,name,kind,w,d,doorZ:z+d/2+1.35,wall,trim,door};buildings.push(info);doorTargets.push({mesh:leaf,info});
+ obstacle(x,z,w+.2,d+.2);let info={x,z,name,kind,w,d,doorZ:z+d/2+1.35,wall,trim,door,exterior:g,sign:sg,batches:[]};buildings.push(info);doorTargets.push({mesh:leaf,info});
 }
 town(-11,-15,'MARKT','market','#baa889','#727b58',10,8);
 town(1,-23,'CAFÉ','cafe','#b8a69b','#795e55',10,8);
@@ -131,7 +131,7 @@ let ry=H(28,64);for(let s of [-1,1]){for(let i=0;i<6;i++)B(i%2?'#88877a':'#99968
 function dockAt(x,z){return Math.abs(x+19)<1.03&&z>22.4&&z<28.3}function swimming(x,z){return x<120&&!dockAt(x,z)&&ld(x,z)<1.08&&H(x,z)<.06}function base(x,z){return x>120?0:dockAt(x,z)?Math.max(.45,H(x,z)):swimming(x,z)?-.84:H(x,z)}
 const mapctx=document.getElementById('radar').getContext('2d');function drawMap(a){let cx=x=>(x+56)*160/112,cz=z=>(z+40)*160/150;mapctx.fillStyle='#74855a';mapctx.fillRect(0,0,160,160);mapctx.fillStyle='#4b8088';mapctx.beginPath();mapctx.ellipse(cx(-19),cz(34),20.4,10.8,0,0,Math.PI*2);mapctx.fill();mapctx.strokeStyle='#c9b58b';mapctx.lineWidth=2.4;paths.forEach(p=>{mapctx.beginPath();p.forEach(([x,z],i)=>i?mapctx.lineTo(cx(x),cz(z)):mapctx.moveTo(cx(x),cz(z)));mapctx.stroke()});mapctx.fillStyle='#fff3c3';mapctx.beginPath();mapctx.arc(cx(a.x),cz(a.z),4.3,0,Math.PI*2);mapctx.fill();mapctx.font='bold 11px Georgia';mapctx.fillText('N',77,12)}
 // Batch static meshes to keep draw calls low on tablets.
-world.updateMatrixWorld(true);const batches=new Map();world.traverse(o=>{if(!o.isMesh||!Object.values(geom).includes(o.geometry))return;const key=o.geometry.uuid+o.material.uuid+o.castShadow;let b=batches.get(key);if(!b){b={geo:o.geometry,mat:o.material,shadow:o.castShadow,meshes:[]};batches.set(key,b)}b.meshes.push(o)});for(const b of batches.values()){if(b.meshes.length<2)continue;const m=new T.InstancedMesh(b.geo,b.mat,b.meshes.length);b.meshes.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);o.parent.remove(o)});m.castShadow=b.shadow;m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;scene.add(m)}
+world.updateMatrixWorld(true);const batches=new Map();world.traverse(o=>{if(!o.isMesh||!Object.values(geom).includes(o.geometry))return;let isTree=false,buildingIndex=-1;for(let p=o.parent;p&&p!==world;p=p.parent){if(p.userData.treeFallback)isTree=true;if(Number.isInteger(p.userData.buildingFallback))buildingIndex=p.userData.buildingFallback}const key=o.geometry.uuid+o.material.uuid+o.castShadow+(isTree?'tree':'')+'b'+buildingIndex;let b=batches.get(key);if(!b){b={geo:o.geometry,mat:o.material,shadow:o.castShadow,meshes:[],isTree,buildingIndex};batches.set(key,b)}b.meshes.push(o)});for(const b of batches.values()){if(b.meshes.length<2)continue;const m=new T.InstancedMesh(b.geo,b.mat,b.meshes.length);b.meshes.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);o.parent.remove(o)});m.castShadow=b.shadow;m.receiveShadow=true;m.instanceMatrix.needsUpdate=true;scene.add(m);if(b.isTree)treeFallbackBatches.push(m);if(b.buildingIndex>=0)buildings[b.buildingIndex].batches.push(m)}
 // Character models: articulated hips, knees, shoulders, elbows and face details.
 
 /* Sculpted anime-style characters, designed from the two original illustrations. */
@@ -585,7 +585,7 @@ function waterView(){let underwater=camera.position.y<.03&&ld(camera.position.x,
    Three.js loader version matches the existing renderer. */
 let realLoader=null,cloneRig=null,realKTX=null;
 const realCache=new Map(),realActors=new Set();
-let realLoaded=0,realFailed=0;
+let realLoaded=0,realFailed=0;let sceneryLoaded=0;
 function assetStatus(){let el=document.getElementById('assetStatus');el.textContent=realLoaded?'HD '+realLoaded+(realFailed?'*':''):realFailed?'3D Standard':'HD lädt';el.title=realLoaded+' detaillierte Modelle geladen; '+realFailed+' Ladefehler. Standardmodelle bleiben als Rückfall erhalten.'}
 function assetPath(name,version='v1',lod=1){return 'https://tevy.dev/models/'+name+'/'+version+'/lod'+lod+'.glb'}
 function getReal(name,version='v1',lod=1){let url=assetPath(name,version,lod);if(!realCache.has(url)){let p=realLoader.loadAsync(url).catch(e=>{realFailed++;assetStatus();console.warn('Optional HD asset failed',name,e);throw e});realCache.set(url,p)}return realCache.get(url)}
@@ -601,7 +601,7 @@ async function upgradeVehicle(v){if(v.kind!=='car'||v.hd||v.loadingHD)return;v.l
  v.g.children.forEach(o=>o.visible=false);v.g.add(wrap);v.hd=wrap;if(wheels.length)v.wheels=wheels;realLoaded++;assetStatus()
  }catch(e){console.warn('Vehicle fallback',e)}finally{v.loadingHD=false}}
 async function upgradeResident(n){if(!n||n.hd||n.loadingHD||!realLoader)return;n.loadingHD=true;
- try{let name=n.type%2?'hiker':'casual-walker',data=await getReal(name,'v1',1),obj=cloneRig(data.scene),wrap=normalizeModel(obj,2.88,null);
+ try{let name=n.type%2?'hiker':'casual-walker',data=await getReal(name,'v1',0),obj=cloneRig(data.scene),wrap=normalizeModel(obj,2.88,null);
  if(!n.root.parent)return;
  let mixer=new T.AnimationMixer(obj),find=key=>data.animations.find(c=>c.name.toLowerCase().includes(key)),idle=find('idle'),walk=find('walk');
  if(!idle||!walk)throw Error('Missing resident animations');
@@ -609,14 +609,57 @@ async function upgradeResident(n){if(!n||n.hd||n.loadingHD||!realLoader)return;n
  n.body.children.forEach(o=>o.visible=false);n.body.add(wrap);n.hd={wrap,mixer,idle:idleAction,walk:walkAction};realActors.add(n);realLoaded++;assetStatus()
  }catch(e){console.warn('Resident fallback',e)}finally{n.loadingHD=false}}
 function updateRealActors(dt){for(let n of realActors){if(!n.root.parent){realActors.delete(n);continue}if(!n.root.visible||!n.hd)continue;let w=n.downUntil?0:Math.min(1,n.speed/.85);n.hd.idle.setEffectiveWeight(1-w);n.hd.walk.setEffectiveWeight(w);n.hd.walk.setEffectiveTimeScale(Math.max(.45,Math.min(1.7,n.speed/.95)));n.hd.mixer.update(dt)}}
+
+/* Detailed architecture and vegetation replace the fallback meshes only after loading.
+   Asset sources: tevy.dev/models/{corner-shop-block,supermarket-shell,village-house,european-beech,norway-spruce}; CC0. */
+async function upgradeBuilding(b){
+ try{
+ let config=b.kind==='home'?['village-house','v2']:b.kind==='market'?['supermarket-shell','v2']:['corner-shop-block','v2'];
+ let data=await getReal(config[0],config[1],0),obj=data.scene.clone(true);obj.updateMatrixWorld(true);
+ let bb=new T.Box3().setFromObject(obj),size=bb.getSize(new T.Vector3()),center=bb.getCenter(new T.Vector3());
+ if(size.x<.1||size.y<.1||size.z<.1)throw Error('Empty building');
+ let container=new T.Group();obj.position.sub(new T.Vector3(center.x,bb.min.y,center.z));container.add(obj);
+ container.scale.set(b.w*.99/size.x,(b.kind==='home'?8.1:b.kind==='market'?5.4:10.5)/size.y,b.d*.98/size.z);
+ container.position.set(b.x,H(b.x,b.z),b.z);scene.add(container);
+ obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ // Preserve the real interactive door and sign in front of the new facade.
+ b.exterior.remove(b.sign);scene.add(b.sign);b.sign.position.set(b.x,H(b.x,b.z)+4.0,b.z+b.d/2+.39);
+ b.exterior.visible=false;b.batches.forEach(m=>m.visible=false);b.hd=container;sceneryLoaded++;realLoaded++;assetStatus();
+ }catch(e){console.warn('Building fallback',b.name,e)}
+}
+async function upgradeForest(){
+ try{
+ const [beech,spruce]=await Promise.all([getReal('european-beech','v1',2),getReal('norway-spruce','v1',2)]);
+ const newBatches=[];
+ for(let [data,pine] of [[beech,false],[spruce,true]]){
+ let model=data.scene;model.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(model),sz=bb.getSize(new T.Vector3()),center=bb.getCenter(new T.Vector3()),sites=treeSites.filter(s=>s.pine===pine);
+ if(!sites.length||sz.y<.1)continue;
+ model.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;let batch=new T.InstancedMesh(o.geometry,o.material,sites.length),dummy=new T.Object3D(),offset=new T.Matrix4().makeTranslation(-center.x,-bb.min.y,-center.z),relative=offset.clone().multiply(o.matrixWorld);
+ sites.forEach((s,i)=>{dummy.position.set(s.x,s.y,s.z);dummy.rotation.y=(i*2.399)%6.283;dummy.scale.setScalar(s.h*1.35/sz.y);dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix.clone().multiply(relative))});
+ batch.instanceMatrix.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;batch.frustumCulled=false;newBatches.push(batch)
+ });
+ }
+ if(!newBatches.length)throw Error('No tree meshes');
+ newBatches.forEach(b=>scene.add(b));treeFallbackBatches.forEach(b=>b.visible=false);treeSites.forEach(s=>s.g.visible=false);
+ realLoaded+=2;sceneryLoaded+=2;assetStatus();
+ }catch(e){console.warn('Forest fallback',e)}
+}
+function photoRoad(){
+ const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
+ const base='https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/';
+ Promise.all([loader.loadAsync(base+'asphalt_02_diff_1k.jpg'),loader.loadAsync(base+'asphalt_02_nor_gl_1k.jpg'),loader.loadAsync(base+'asphalt_02_rough_1k.jpg')]).then(([color,normal,rough])=>{
+ color.encoding=T.sRGBEncoding;for(let tex of [color,normal,rough]){tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(14,3);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}asphaltMat.map=color;asphaltMat.normalMap=normal;asphaltMat.normalScale.set(.65,.65);asphaltMat.roughnessMap=rough;asphaltMat.bumpMap=null;asphaltMat.color.set('#d7d7d4');asphaltMat.needsUpdate=true;realLoaded++;assetStatus()
+ }).catch(e=>console.warn('Photo texture fallback',e))
+}
+
 async function startRealAssets(){
- assetStatus();
+ assetStatus();photoRoad();
  try{
  let [gl,kt,mo,sk]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/loaders/KTX2Loader.js'),import('three/addons/libs/meshopt_decoder.module.js'),import('three/addons/utils/SkeletonUtils.js')]);
  realKTX=new kt.KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.149.0/examples/jsm/libs/basis/').detectSupport(renderer);
  realLoader=new gl.GLTFLoader().setKTX2Loader(realKTX).setMeshoptDecoder(mo.MeshoptDecoder);cloneRig=sk.clone;
  // Start with residents and four classes of vehicles; keep loading off the render path.
- for(let v of vehicles)upgradeVehicle(v);for(let n of residents)upgradeResident(n);if(roomNPC)upgradeResident(roomNPC);
+ for(let v of vehicles)upgradeVehicle(v);for(let n of residents)upgradeResident(n);if(roomNPC)upgradeResident(roomNPC);for(let b of buildings)upgradeBuilding(b);upgradeForest();
  // Detailed PBR road texture, with the old material as fallback.
  try{let base='https://tevy.dev/materials/asphalt/v1/',[col,norm,orm]=await Promise.all(['color','normal','orm'].map(k=>realKTX.loadAsync(base+k+'-1k.ktx2')));col.encoding=T.sRGBEncoding;for(let t of [col,norm,orm]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(12,3)}asphaltMat.map=col;asphaltMat.normalMap=norm;asphaltMat.bumpMap=null;asphaltMat.roughnessMap=orm;asphaltMat.metalnessMap=orm;asphaltMat.roughness=1;asphaltMat.metalness=0;asphaltMat.color.set('#d0d0cb');asphaltMat.needsUpdate=true;realLoaded++;assetStatus()}catch(e){console.warn('Road texture fallback',e)}
  }catch(e){realFailed++;assetStatus();console.warn('Optional HD loader unavailable; using local assets',e)}
