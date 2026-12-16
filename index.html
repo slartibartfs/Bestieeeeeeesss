@@ -602,7 +602,7 @@ document.getElementById('dragon').onclick=spawnDragon;
 flyUp.onclick=()=>{if(isDragon())flightGoal=Math.min(48,Math.max(4,flightGoal+6))};
 flyDown.onclick=()=>{if(isDragon())flightGoal=Math.max(0,flightGoal-6)};
 function flyMove(a,dx,dz,dt){
- let v=mounted,p=a.root.position,s=13.5;p.x=clamp(p.x+dx*s*dt,-104,104);p.z=clamp(p.z+dz*s*dt,-109,188);
+ let v=mounted,p=v.g.position,s=13.5;p.x=clamp(p.x+dx*s*dt,-104,104);p.z=clamp(p.z+dz*s*dt,-109,188);
  let yaw=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(yaw-v.angle),Math.cos(yaw-v.angle));v.angle+=diff*Math.min(1,dt*4);a.root.rotation.y=v.angle;v.g.rotation.y=v.angle;v.g.position.x=p.x;v.g.position.z=p.z;return s;
 }
 function flightFrame(a,b,dt,t){
@@ -610,12 +610,12 @@ function flightFrame(a,b,dt,t){
  document.getElementById('dragon').textContent=on?'Landen':'Drache';
  if(!dragonRide)return;
  const v=dragonRide;
- if(!on){v.g.visible=!inside&&Math.hypot(a.root.position.x-v.g.position.x,a.root.position.z-v.g.position.z)<65;return}
+ if(!on){v.g.visible=!inside&&Math.hypot(a.root.position.x-v.g.position.x,a.root.position.z-v.g.position.z)<65;v.wings.forEach(({wing,s})=>wing.rotation.z=s*.20);return}
  let p=v.g.position;let minHeight=0;
  for(let o of obstacles)if(Math.abs(p.x-o.x)<o.w+2&&Math.abs(p.z-o.z)<o.d+2)minHeight=8;
  for(let g of urbanChunks){if(Math.abs(p.x-g.position.x)<9&&Math.abs(p.z-g.position.z)<9)minHeight=31}
  if(ld(p.x,p.z)<1.17)minHeight=Math.max(minHeight,4);
- if(flightGoal===0&&minHeight>0){flightGoal=6+minHeight;toast('Suche eine freie Wiese zum Landen.')}
+ if(flightGoal===0&&minHeight>0){flightGoal=Math.min(48,6+minHeight);toast('Suche eine freie Wiese zum Landen.')}
  let target=Math.max(flightGoal,minHeight);flyHeight+=(target-flyHeight)*Math.min(1,dt*1.8);
  p.y=groundFlight(p.x,p.z)+flyHeight+.12*Math.sin(t*3);
  v.body.rotation.x=.035*Math.sin(t*3);v.wings.forEach(({wing,s})=>{wing.rotation.z=s*(.12+Math.sin(t*4.4)*.50)});v.tails.forEach((g,i)=>{g.rotation.y=Math.sin(t*2.8-i*.55)*.13;g.rotation.x=Math.sin(t*2-i*.4)*.045});
