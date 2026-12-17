@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avatar-Galerie</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f7f1f3;
+      color: #271d26;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main {
+      width: min(71rem, 100% - 2.5rem);
+      margin: clamp(2.5rem, 8vw, 7rem) auto;
+    }
+    h1 {
+      margin: 0 0 .6em;
+      font: 500 clamp(2.75rem, 8vw, 6rem)/1 Georgia, serif;
+      letter-spacing: -.05em;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: 1rem;
+    }
+    figure {
+      margin: 0;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #e5d7df;
+      border-radius: 1rem;
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: contain;
+      padding: .8rem;
+    }
+    figcaption {
+      padding: .85rem 1rem;
+      border-top: 1px solid #e5d7df;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Avatar-Galerie</h1>
+    <div class="gallery">
+      <figure>
+        <img src="bilder/dunkel.jpg" alt="Avatar mit weißem Haar, schwarzen Hörnern und Totenkopf auf der Jacke">
+        <figcaption>Schwarz und Weiß</figcaption>
+      </figure>
+      <figure>
+        <img src="bilder/winter.jpg" alt="Avatar mit hellem Haar, Ohrenschützern, Schal und Schneeflocken">
+        <figcaption>Winterlook</figcaption>
+      </figure>
+      <figure>
+        <img src="bilder/rosa.jpg" alt="Avatar mit rosa Kleid, langen rosa Haaren und Blumenkranz">
+        <figcaption>Rosa und Blumen</figcaption>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>
