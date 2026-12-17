@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Avatar-Galerie</title>
+  <title>Drachen-Ranch</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -26,7 +26,14 @@
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
       gap: 1rem;
     }
-    figure {
+    [hidden] { display: none !important; }
+    .avatar {
+      display: block;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
       margin: 0;
       overflow: hidden;
       background: #fff;
@@ -40,30 +47,203 @@
       object-fit: contain;
       padding: .8rem;
     }
-    figcaption {
+    .avatar:hover { border-color: #9c597d; }
+    :focus-visible { outline: 3px solid #884466; outline-offset: 3px; }
+    .avatar-name {
+      display: block;
       padding: .85rem 1rem;
       border-top: 1px solid #e5d7df;
       font-weight: 600;
+    }
+    .code-card {
+      max-width: 32rem;
+      padding: clamp(1rem, 4vw, 2rem);
+      border: 1px solid #e5d7df;
+      border-radius: 1rem;
+      background: #fff;
+    }
+    .code-card h2 { margin: 0 0 .4rem; }
+    .selection { display: flex; align-items: center; gap: .75rem; margin: 0 0 1.5rem; }
+    .selection img { width: 3.5rem; height: 4.25rem; padding: 0; }
+    label { display: block; font-weight: 600; }
+    input, .action {
+      border: 1px solid #9c7d91;
+      border-radius: .55rem;
+      font: inherit;
+      padding: .65rem .9rem;
+    }
+    input { width: 100%; margin-top: .35rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+    .action { cursor: pointer; background: #fff; color: #271d26; }
+    .primary { background: #713e5b; border-color: #713e5b; color: #fff; }
+    .error { margin: .55rem 0 0; color: #9b2451; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #fff5da, transparent 65%),
+                  linear-gradient(160deg, #f8d7dc, #e5dcfa 55%, #c3ded6);
+    }
+    main { max-width: 59rem; margin: 0 auto; padding: 5vh 0; text-align: center; }
+    h1 { margin-bottom: .35em; color: #482d50; }
+    h2 { font-size: clamp(1.2rem, 3vw, 1.65rem); }
+    .code-card, .avatar { box-shadow: 0 12px 32px #4c325015; }
+    .code-card { margin: auto; text-align: left; }
+    .avatar-name { text-align: center; }
+    .avatar:hover { transform: translateY(-3px); }
+    input { margin-bottom: .85rem; }
+    .selection { overflow-wrap: anywhere; }
+    #ranch { text-align: center; }
+    #creature {
+      background: radial-gradient(ellipse at 50% 105%, #8ebba3 0 38%, transparent 39%),
+                  linear-gradient(#acdbee, #fff3cc);
+      font-size: 6rem;
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+    @media (max-width: 54rem) {
+      .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+      .avatar-name { padding: .6rem .25rem; font-size: .85rem; }
+      .avatar img { padding: .2rem; aspect-ratio: 3 / 5; }
+      .avatar { display: flex; flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Avatar-Galerie</h1>
-    <div class="gallery">
-      <figure>
+    <h1>Drachen-Ranch</h1>
+    <h2 id="pick-title">Wähle deinen Avatar</h2>
+    <div class="gallery" id="avatar-picker">
+      <button type="button" class="avatar" data-avatar="dunkel">
         <img src="bilder/dunkel.jpg" alt="Avatar mit weißem Haar, schwarzen Hörnern und Totenkopf auf der Jacke">
-        <figcaption>Schwarz und Weiß</figcaption>
-      </figure>
-      <figure>
+        <span class="avatar-name">Schwarz und Weiß</span>
+      </button>
+      <button type="button" class="avatar" data-avatar="winter">
         <img src="bilder/winter.jpg" alt="Avatar mit hellem Haar, Ohrenschützern, Schal und Schneeflocken">
-        <figcaption>Winterlook</figcaption>
-      </figure>
-      <figure>
+        <span class="avatar-name">Winterlook</span>
+      </button>
+      <button type="button" class="avatar" data-avatar="rosa">
         <img src="bilder/rosa.jpg" alt="Avatar mit rosa Kleid, langen rosa Haaren und Blumenkranz">
-        <figcaption>Rosa und Blumen</figcaption>
-      </figure>
+        <span class="avatar-name">Rosa und Blumen</span>
+      </button>
     </div>
+    <section class="code-card" id="code-step" aria-labelledby="code-title" hidden>
+      <h2 id="code-title">Dein Ranch-Profil</h2>
+      <p class="selection">
+        <img id="selection-image" alt="">
+        <span id="selection-name"></span>
+      </p>
+      <form id="start-form">
+        <label for="nickname">Wie möchtest du heißen?</label>
+        <input id="nickname" placeholder="Dein Codename" required autocomplete="off">
+        <label for="start-code">Denk dir einen Anfangscode aus</label>
+        <input id="start-code" type="password" aria-describedby="hint" autocomplete="new-password" required spellcheck="false">
+        <small id="hint">Dein Spielcode bestimmt, welcher Drache schlüpft. Du kannst ihn beim nächsten Besuch wieder eingeben.</small>
+        <p class="error" id="code-error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" class="action primary">Spiel starten</button>
+          <button type="button" class="action" id="change-avatar">Avatar ändern</button>
+        </div>
+      </form>
+    </section>
+    <section class="code-card" id="ranch" hidden>
+      <h2 class="selection" tabindex="-1" id="welcome">
+        <img id="portrait" alt="">
+        <span id="greeting"></span>
+      </h2>
+      <div id="creature" aria-hidden="true"></div>
+      <p id="quest" aria-live="polite"></p>
+      <button class="action primary" id="care"></button>
+      <button class="action" id="restart">Zum Start</button>
+    </section>
   </main>
+  <script>
+    const picker = document.getElementById('avatar-picker');
+    const codeStep = document.getElementById('code-step');
+    const codeInput = document.getElementById('start-code');
+    const codeError = document.getElementById('code-error');
+    const nameInput = document.getElementById('nickname');
+    const pickTitle = document.getElementById('pick-title');
+    const ranch = document.getElementById('ranch');
+    const care = document.getElementById('care');
+    const creatures = ['Feuerdrache', 'Eisdrache', 'Rosendrache', 'Walddrache'];
+    let selectedAvatar;
+    let dragon;
+    let stage;
+
+    function showQuest() {
+      const tasks = [
+        ['🥚', 'Dein Drachenei braucht ein warmes Nest.', 'Nest bauen'],
+        ['🪺', 'Das Ei wackelt schon. Hilf dem Drachen beim Schlüpfen!', 'Ei wärmen'],
+        ['🐣', 'Ein ' + dragon + ' ist geschlüpft! Er hat Hunger.', 'Beeren füttern'],
+        ['🐉', 'Dein ' + dragon + ' ist satt und bereit für den ersten Flug.', 'Losfliegen'],
+        ['🐉✨', 'Dein ' + dragon + ' fliegt über die Ranch! Der erste Flug ist geschafft.', 'Noch einmal spielen']
+      ];
+      const [symbol, message, action] = tasks[stage];
+      document.getElementById('creature').textContent = symbol;
+      document.getElementById('quest').textContent = message;
+      care.textContent = action;
+    }
+
+    for (const avatar of picker.querySelectorAll('.avatar')) {
+      avatar.addEventListener('click', () => {
+        selectedAvatar = avatar;
+        document.getElementById('selection-image').src = avatar.querySelector('img').src;
+        document.getElementById('selection-name').textContent =
+          avatar.querySelector('.avatar-name').textContent;
+        picker.hidden = true;
+        codeStep.hidden = false;
+        pickTitle.hidden = true;
+        nameInput.focus();
+      });
+    }
+
+    document.getElementById('change-avatar').addEventListener('click', () => {
+      codeStep.hidden = true;
+      picker.hidden = false;
+      pickTitle.hidden = false;
+      codeError.hidden = true;
+      selectedAvatar.focus();
+    });
+    document.getElementById('start-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!selectedAvatar || codeStep.hidden) return;
+      const nickname = nameInput.value.trim();
+      const code = codeInput.value.trim();
+      if (!nickname || !code) {
+        codeError.textContent = 'Gib deinen Codenamen und deinen Anfangscode ein.';
+        codeError.hidden = false;
+        (nickname ? codeInput : nameInput).focus();
+        return;
+      }
+
+      let seed = 0;
+      for (const character of code) {
+        seed = (Math.imul(seed, 31) + character.codePointAt(0)) >>> 0;
+      }
+      dragon = creatures[seed % creatures.length];
+      codeInput.value = '';
+      codeError.hidden = true;
+      document.getElementById('portrait').src = selectedAvatar.querySelector('img').src;
+      document.getElementById('greeting').textContent = 'Willkommen, ' + nickname + '!';
+      stage = 0;
+      showQuest();
+      codeStep.hidden = true;
+      ranch.hidden = false;
+      document.getElementById('welcome').focus();
+    });
+
+    care.addEventListener('click', () => {
+      stage = stage === 4 ? 0 : stage + 1;
+      showQuest();
+    });
+
+    document.getElementById('restart').addEventListener('click', () => {
+      ranch.hidden = true;
+      picker.hidden = false;
+      pickTitle.hidden = false;
+      nameInput.value = '';
+      selectedAvatar.focus();
+      selectedAvatar = null;
+    });
+  </script>
 </body>
 </html>
