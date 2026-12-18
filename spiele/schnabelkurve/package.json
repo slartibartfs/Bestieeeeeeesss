@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@babylonjs/core": "8.31.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "esbuild": "0.25.12"
+  },
+  "name": "schnabelkurve",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "playwright test"
+  }
+}
