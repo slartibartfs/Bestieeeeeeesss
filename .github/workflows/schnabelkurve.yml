@@ -1,0 +1,60 @@
+name: Schnabelkurve – Build und Spielrunde
+on:
+  push:
+    paths:
+      - 'spiele/schnabelkurve/**'
+      - '.github/workflows/schnabelkurve.yml'
+  pull_request:
+    paths:
+      - 'spiele/schnabelkurve/**'
+      - '.github/workflows/schnabelkurve.yml'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: spiele/schnabelkurve
+jobs:
+  round:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: spiele/schnabelkurve/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: xvfb-run -a npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: schnabelkurve-testprotokoll
+          path: spiele/schnabelkurve/test-results/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schnabelkurve-spiel
+          path: spiele/schnabelkurve/assets/game.js
+      - name: Veröffentlichte Dateien auf Aktualität prüfen
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+        run: git ls-files --error-unmatch assets/game.js && git diff --exit-code -- assets/game.js
+  prepare:
+    needs: round
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/schnabelkurve/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: schnabelkurve-spiel
+          path: spiele/schnabelkurve/assets
+      - name: Getestetes Spiel für Pages bereitstellen
+        run: |
+          git add assets/game.js
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Getestete Schnabelkurve für Pages bauen'
+            git push origin "HEAD:$GITHUB_REF"
+          fi
